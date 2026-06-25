@@ -1,0 +1,7 @@
+bin/
+data/city_map.json
+data/verify_cache.json
+.system_generated/
+.idea/
+*.class
+*.log

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SmartRoute Core Navigation Engine for Smart Cities. A high-performance dynamic routing, connectivity, and spatial analytics hub using advanced graph data structures.">
+  <title>SmartRoute - Municipal Core Navigation Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/index.css">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="logo-area">
+        <span class="logo-icon">📍</span>
+        <div>
+          <h1>SmartRoute Municipal Core Navigation</h1>
+          <p class="subtitle">v2.1-Beta • High-Performance Graph Engine</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-sync-disk" class="btn btn-secondary">
+          <span class="btn-icon">💾</span> Commit Cache
+        </button>
+        <button id="btn-reload-disk" class="btn btn-secondary">
+          <span class="btn-icon">🔄</span> Hydrate State
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Grid -->
+  <main class="app-grid">
+
+    <!-- Left Column: Controls & Input Parameters -->
+    <div class="grid-col left-col">
+
+      <!-- Card: Location Management -->
+      <section class="card border-gradient" aria-labelledby="loc-mgmt-title">
+        <h2 id="loc-mgmt-title" class="card-title"><span class="icon">🏢</span> Node Mutator Engine</h2>
+        
+        <form id="form-add-node" class="form-group">
+          <h3>Add / Update City Node</h3>
+          <div class="input-row">
+            <div class="input-control">
+              <label for="node-name">Location Name</label>
+              <input type="text" id="node-name" placeholder="e.g., Railway_Station_Hub" required autocomplete="off">
+              <!-- Autocomplete suggestions container -->
+              <div id="node-name-suggestions" class="autocomplete-suggestions"></div>
+            </div>
+            <div class="input-control">
+              <label for="node-type">Classification</label>
+              <select id="node-type" required>
+                <option value="Airport">Airport</option>
+                <option value="Railway Station">Railway Station</option>
+                <option value="Hospital">Hospital</option>
+                <option value="College">College</option>
+                <option value="Shopping Mall">Shopping Mall</option>
+                <option value="Bus Stand">Bus Stand</option>
+                <option value="Library">Library</option>
+                <option value="Park">Park</option>
+              </select>
+            </div>
+          </div>
+          <div class="input-row">
+            <div class="input-control">
+              <label for="node-x">Coordinate X</label>
+              <input type="number" id="node-x" value="100" min="10" max="900" required>
+            </div>
+            <div class="input-control">
+              <label for="node-y">Coordinate Y</label>
+              <input type="number" id="node-y" value="100" min="10" max="600" required>
+            </div>
+          </div>
+          <div class="button-group">
+            <button type="submit" id="btn-add-node" class="btn btn-primary">+ Add City Node</button>
+            <button type="button" id="btn-delete-node" class="btn btn-danger">⚠ Terminate Node</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Card: Road Management -->
+      <section class="card" aria-labelledby="road-mgmt-title">
+        <h2 id="road-mgmt-title" class="card-title"><span class="icon">🛣️</span> Infrastructure Link Control</h2>
+        
+        <form id="form-add-road" class="form-group">
+          <h3>Construct / Mutate Road</h3>
+          <div class="input-row">
+            <div class="input-control">
+              <label for="road-from">Origin Hub</label>
+              <input type="text" id="road-from" placeholder="e.g., Airport" required autocomplete="off">
+              <div id="road-from-suggestions" class="autocomplete-suggestions"></div>
+            </div>
+            <div class="input-control">
+              <label for="road-to">Destination Hub</label>
+              <input type="text" id="road-to" placeholder="e.g., Hospital" required autocomplete="off">
+              <div id="road-to-suggestions" class="autocomplete-suggestions"></div>
+            </div>
+          </div>
+          <div class="input-row">
+            <div class="input-control">
+              <label for="road-distance">Distance / Base Cost</label>
+              <input type="number" id="road-distance" value="5.0" step="0.1" min="0.1" required>
+            </div>
+            <div class="input-control">
+              <label for="road-bidirectional">Type</label>
+              <select id="road-bidirectional">
+                <option value="true">Bidirectional (Two-way)</option>
+                <option value="false">Directional (One-way)</option>
+              </select>
+            </div>
+          </div>
+          <div class="button-group">
+            <button type="submit" id="btn-create-road" class="btn btn-primary">+ Create Network Edge</button>
+            <button type="button" id="btn-delete-road" class="btn btn-secondary">Delete Road</button>
+          </div>
+        </form>
+
+        <div class="divider"></div>
+
+        <!-- Road Status & Traffic Multiplier -->
+        <div class="form-group">
+          <h3>Status & Traffic Mutators</h3>
+          <div class="input-row">
+            <div class="input-control">
+              <label for="traffic-mult">Traffic Density Multiplier</label>
+              <div class="slider-container">
+                <input type="range" id="traffic-mult" min="1.0" max="5.0" step="0.1" value="1.0">
+                <span id="traffic-mult-val" class="badge">1.0x</span>
+              </div>
+            </div>
+          </div>
+          <div class="button-group">
+            <button type="button" id="btn-update-traffic" class="btn btn-accent">⚙ Modify Edge Metric</button>
+            <button type="button" id="btn-close-road" class="btn btn-danger">🔒 Suspend Road</button>
+            <button type="button" id="btn-open-road" class="btn btn-success">🔓 Reopen Road</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card: Spatial Radius Search -->
+      <section class="card" aria-labelledby="spatial-title">
+        <h2 id="spatial-title" class="card-title"><span class="icon">🔍</span> Spatial Range Indexing (KD-Tree)</h2>
+        <div class="form-group">
+          <div class="input-row">
+            <div class="input-control">
+              <label for="spatial-center">Center Location</label>
+              <input type="text" id="spatial-center" placeholder="e.g., Railway_Station_Hub" autocomplete="off">
+              <div id="spatial-center-suggestions" class="autocomplete-suggestions"></div>
+            </div>
+            <div class="input-control">
+              <label for="spatial-radius">Cost Radius (R)</label>
+              <div class="slider-container">
+                <input type="range" id="spatial-radius" min="10" max="600" step="10" value="150">
+                <span id="spatial-radius-val" class="badge">150 px</span>
+              </div>
+            </div>
+          </div>
+          <button id="btn-radius-query" class="btn btn-secondary btn-full">Identify Bounded Nodes</button>
+          <div id="radius-results" class="results-list"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Center Column: Visualization Canvas -->
+    <div class="grid-col center-col">
+      <!-- Card: Interactive SVG Canvas -->
+      <section class="card canvas-card" aria-label="City Topology Map">
+        <div class="canvas-header">
+          <h2 class="canvas-title"><span class="icon">🗺️</span> Interactive City Topology</h2>
+          <div class="canvas-legend">
+            <span class="legend-item"><span class="dot active"></span> Active Road</span>
+            <span class="legend-item"><span class="dot closed"></span> Closed Road</span>
+            <span class="legend-item"><span class="dot path"></span> Selected Path</span>
+          </div>
+        </div>
+        <div class="svg-container" id="map-container">
+          <svg id="city-svg" width="100%" height="520px" viewBox="0 0 900 550">
+            <!-- Definitions for arrows -->
+            <defs>
+              <marker id="arrow-active" viewBox="0 0 10 10" refX="24" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#3b82f6" />
+              </marker>
+              <marker id="arrow-closed" viewBox="0 0 10 10" refX="24" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#ef4444" />
+              </marker>
+              <marker id="arrow-path" viewBox="0 0 10 10" refX="24" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#10b981" />
+              </marker>
+              <marker id="arrow-alt-path" viewBox="0 0 10 10" refX="24" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#a855f7" />
+              </marker>
+            </defs>
+            <!-- Render layers -->
+            <g id="edges-group"></g>
+            <g id="nodes-group"></g>
+          </svg>
+          <div id="node-tooltip" class="tooltip"></div>
+        </div>
+        <div class="canvas-footer">
+          <p>💡 <em>Drag nodes to adjust spatial coordinates. Click a node to select it for path routing.</em></p>
+        </div>
+      </section>
+
+      <!-- Card: Pathfinder Vector Terminal -->
+      <section class="card border-gradient" aria-labelledby="pathfinder-title">
+        <h2 id="pathfinder-title" class="card-title"><span class="icon">🚀</span> Pathfinder Vector Terminal</h2>
+        <div class="form-group">
+          <div class="input-row">
+            <div class="input-control">
+              <label for="path-from">Origin Hub</label>
+              <input type="text" id="path-from" placeholder="Origin Station" autocomplete="off">
+              <div id="path-from-suggestions" class="autocomplete-suggestions"></div>
+            </div>
+            <div class="input-control">
+              <label for="path-to">Target Hub</label>
+              <input type="text" id="path-to" placeholder="Target Destination" autocomplete="off">
+              <div id="path-to-suggestions" class="autocomplete-suggestions"></div>
+            </div>
+            <div class="input-control width-small">
+              <label for="path-k">Paths (K)</label>
+              <input type="number" id="path-k" value="1" min="1" max="5">
+            </div>
+          </div>
+          <button id="btn-find-path" class="btn btn-primary btn-full">Execute Pathfinding Query</button>
+          
+          <div id="pathfinder-output" class="terminal-output hide">
+            <!-- Path results will be dynamically injected here -->
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Analytics & Diagnostic Reports -->
+    <div class="grid-col right-col">
+
+      <!-- Card: Network Health Diagnostics -->
+      <section class="card" aria-labelledby="diag-title">
+        <h2 id="diag-title" class="card-title"><span class="icon">🩺</span> Network Health Diagnostics</h2>
+        <div id="diag-container" class="diagnostic-info">
+          <!-- Real-time audits injected here -->
+          <div class="diag-loader">Analyzing city grid...</div>
+        </div>
+      </section>
+
+      <!-- Card: Regional Exploration -->
+      <section class="card" aria-labelledby="explore-title">
+        <h2 id="explore-title" class="card-title"><span class="icon">🌐</span> Regional Discovery Stream</h2>
+        <div class="form-group">
+          <div class="input-row">
+            <div class="input-control">
+              <label for="explore-origin">Origin Hub</label>
+              <input type="text" id="explore-origin" placeholder="Select Station" autocomplete="off">
+              <div id="explore-origin-suggestions" class="autocomplete-suggestions"></div>
+            </div>
+            <div class="input-control">
+              <label for="explore-type">Search Paradigm</label>
+              <select id="explore-type">
+                <option value="bfs">Breadth-First Search (BFS)</option>
+                <option value="dfs">Depth-First Search (DFS)</option>
+              </select>
+            </div>
+          </div>
+          <button id="btn-explore" class="btn btn-secondary btn-full">Track Exploration Order</button>
+          <div id="explore-output" class="terminal-output hide"></div>
+        </div>
+      </section>
+
+      <!-- Card: Spatial Navigation Tree -->
+      <section class="card" aria-labelledby="tree-title">
+        <h2 id="tree-title" class="card-title"><span class="icon">🌳</span> Spatial Structure Hierarchy</h2>
+        <div class="form-group">
+          <div class="input-row">
+            <div class="input-control">
+              <label for="tree-root">Root Location Node</label>
+              <input type="text" id="tree-root" placeholder="Root Hub" autocomplete="off">
+              <div id="tree-root-suggestions" class="autocomplete-suggestions"></div>
+            </div>
+          </div>
+          <button id="btn-generate-tree" class="btn btn-secondary btn-full">Synthesize Navigation Tree</button>
+          
+          <div class="tree-ascii-container">
+            <h3>Visual Tree Matrix (Shortest Path Projection)</h3>
+            <pre id="tree-ascii-output">No tree synthesized. Select a root node above.</pre>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>SmartRoute Technologies • Advanced DSA Placement Hackathon Project • Built in Pure Java & Vanilla Web Stack</p>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
